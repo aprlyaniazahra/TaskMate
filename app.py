@@ -1,6 +1,6 @@
 from datetime import date
 import streamlit as st
-from logika import tambah_tugas
+from logika import tambah_tugas, validasi_tugas, hitung_ringkasan
 
 # Pengaturan halaman
 st.set_page_config(
@@ -36,6 +36,39 @@ st.markdown("""
     </style>
 """, unsafe_allow_html=True)
 
+
+def tampilkan_form_tugas():
+    """Menampilkan formulir tambah tugas baru."""
+    st.header("📝 Tambahkan Tugas Baru")
+    st.write("Jangan lupa catat tugas kuliahmu di sini!")
+
+    with st.form("form_tugas", clear_on_submit=True):
+        nama = st.text_input("Nama Tugas")
+        matkul = st.text_input("Mata Kuliah")
+        col_d, col_p = st.columns(2)
+        with col_d:
+            deadline = st.date_input("Deadline")
+        with col_p:
+            prioritas = st.selectbox("Prioritas", ["Rendah", "Sedang", "Tinggi"])
+
+        tombol = st.form_submit_button("Tambah Tugas")
+        if tombol:
+            valid, errors = validasi_tugas(nama, matkul, deadline, prioritas)
+            if valid:
+                tambah_tugas(
+                    st.session_state.daftar_tugas,
+                    nama,
+                    matkul,
+                    deadline.isoformat(),
+                    prioritas
+                )
+                st.toast("Tugas baru berhasil ditambahkan! 🎉")
+                st.rerun()
+            else:
+                for pesan_error in errors:
+                    st.warning(pesan_error)
+
+
 # Judul aplikasi
 st.title("📝 TaskMate")
 st.subheader("Your Personal Task Manager ✨")
@@ -45,10 +78,11 @@ st.caption("Kelola tugas kuliah dengan lebih mudah dan teratur.")
 if "daftar_tugas" not in st.session_state:
     st.session_state.daftar_tugas = []
 
-# Ringkasan tugas + Progress Bar
-total_tugas = len(st.session_state.daftar_tugas)
-tugas_selesai = sum(1 for tugas in st.session_state.daftar_tugas if tugas.selesai)
-tugas_belum_selesai = total_tugas - tugas_selesai
+# Ringkasan tugas + Progress Bar (menggunakan hitung_ringkasan)
+ringkasan = hitung_ringkasan(st.session_state.daftar_tugas)
+total_tugas = ringkasan["total"]
+tugas_selesai = ringkasan["selesai"]
+tugas_belum_selesai = ringkasan["belum_selesai"]
 
 kolom1, kolom2, kolom3 = st.columns(3)
 with kolom1:
@@ -65,32 +99,7 @@ if total_tugas > 0:
 st.divider()
 
 # Form tambah tugas
-st.header("📝 Tambahkan Tugas Baru")
-st.write("Jangan lupa catat tugas kuliahmu di sini!")
-
-with st.form("form_tugas", clear_on_submit=True):
-    nama = st.text_input("Nama Tugas")
-    matkul = st.text_input("Mata Kuliah")
-    col_d, col_p = st.columns(2)
-    with col_d:
-        deadline = st.date_input("Deadline")
-    with col_p:
-        prioritas = st.selectbox("Prioritas", ["Rendah", "Sedang", "Tinggi"])
-
-    tombol = st.form_submit_button("Tambah Tugas")
-    if tombol:
-        if nama and matkul:
-            tambah_tugas(
-                st.session_state.daftar_tugas,
-                nama,
-                matkul,
-                deadline.isoformat(),
-                prioritas
-            )
-            st.toast("Tugas baru berhasil ditambahkan! 🎉")
-            st.rerun()
-        else:
-            st.warning("Nama tugas dan mata kuliah harus diisi.")
+tampilkan_form_tugas()
 
 # Menampilkan daftar tugas
 st.divider()
@@ -158,7 +167,6 @@ for i, tugas in tugas_ditemukan:
                 tugas.selesai = status_baru
                 if tugas.selesai:
                     st.toast(f"Mantap! '{tugas.nama}' selesai 🎉")
-                    # Kalau semua tugas sudah selesai, munculin balon!
                     if all(t.selesai for t in st.session_state.daftar_tugas):
                         st.balloons()
                 st.rerun()
