@@ -1,7 +1,6 @@
 from datetime import date
 
 
-# Class untuk menyimpan data tugas
 class Task:
     def __init__(self, nama, matkul, deadline, prioritas):
         self.nama = nama
@@ -11,19 +10,13 @@ class Task:
         self.selesai = False
 
 
-# Fungsi untuk menambahkan tugas
 def tambah_tugas(daftar_tugas, nama, matkul, deadline, prioritas):
     tugas_baru = Task(nama, matkul, deadline, prioritas)
     daftar_tugas.append(tugas_baru)
     return tugas_baru
 
 
-# Fungsi untuk memvalidasi input tugas
 def validasi_tugas(judul, mata_kuliah="", deadline=None, prioritas="Sedang"):
-    """
-    Memvalidasi input tugas sebelum ditambahkan ke dalam daftar tugas.
-    Mengembalikan tuple: (status_valid: bool, daftar_error: list[str])
-    """
     errors = []
 
     if not judul or not str(judul).strip():
@@ -42,9 +35,7 @@ def validasi_tugas(judul, mata_kuliah="", deadline=None, prioritas="Sedang"):
     return len(errors) == 0, errors
 
 
-# Fungsi untuk menghitung ringkasan tugas
 def hitung_ringkasan(daftar_tugas):
-    """Menghitung jumlah seluruh, selesai, dan belum selesai."""
     total = len(daftar_tugas)
     selesai = 0
 
@@ -59,16 +50,3 @@ def hitung_ringkasan(daftar_tugas):
         "selesai": selesai,
         "belum_selesai": belum_selesai,
     }
-
-
-# Pengujian program
-if __name__ == "__main__":
-    daftar_tugas = []
-    tambah_tugas(
-        daftar_tugas,
-        "Mengerjakan DDP",
-        "Dasar-Dasar Pemrograman",
-        "30 November 2026",
-        "Tinggi"
-    )
-    print(hitung_ringkasan(daftar_tugas))
